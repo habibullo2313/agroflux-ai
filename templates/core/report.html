@@ -1,0 +1,29 @@
+{% extends "core/base.html" %}
+
+{% block title %}Hisobot - AgroFlux AI{% endblock %}
+
+{% block content %}
+<main class="page narrow-page">
+    <section class="report panel">
+        <p class="eyebrow dark">AgroFlux AI hisobot</p>
+        <h1>{{ calculation.field.name }}</h1>
+        <p class="muted">
+            Fermer: {{ calculation.field.farmer.full_name }} |
+            Xo'jalik: {{ calculation.field.farmer.farm_name }} |
+            Sana: {{ calculation.created_at|date:"Y-m-d H:i" }}
+        </p>
+
+        <div class="report-grid">
+            <div><span>NDVI</span><strong>{{ calculation.ndvi }}</strong></div>
+            <div><span>Tuproq azoti</span><strong>{{ calculation.soil_nitrogen }} kg/ga</strong></div>
+            <div><span>Optimal o'g'it</span><strong>{{ calculation.optimal_fertilizer }} kg/ga</strong></div>
+            <div><span>Kutilayotgan hosil</span><strong>{{ calculation.expected_yield }} ts/ga</strong></div>
+            <div><span>Sof foyda</span><strong>{{ calculation.net_profit|floatformat:0 }} so'm/ga</strong></div>
+            <div><span>ROI</span><strong>{{ calculation.roi_percent }}%</strong></div>
+        </div>
+
+        <h2>Agronomik tavsiya</h2>
+        <p class="recommendation">{{ calculation.ai_recommendation }}</p>
+    </section>
+</main>
+{% endblock %}

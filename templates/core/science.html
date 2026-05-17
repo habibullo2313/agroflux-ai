@@ -1,0 +1,91 @@
+{% extends "core/base.html" %}
+
+{% block title %}Ilmiy asos - AgroFlux AI{% endblock %}
+
+{% block content %}
+<main class="page narrow-page print-page">
+    <section class="report panel science-print">
+        <p class="eyebrow dark">Bosma ko'rinish</p>
+        <h1>AgroFlux AI ilmiy-matematik asosi</h1>
+        <p class="muted">
+            Bu sahifa himoya va taqdimot uchun. Formulalar toza ko'rinishda berilgan,
+            har bir belgi nima ish qilishini alohida tushuntiradi.
+        </p>
+
+        <article class="formula-card">
+            <span>1-formula</span>
+            <h2>NDVI - ekin salomatligi indeksi</h2>
+            <div class="formula-box">
+                NDVI = (NIR - Red) / (NIR + Red)
+            </div>
+            <div class="symbol-grid">
+                <div><strong>NDVI</strong><p>Ekinning yashilligi va salomatligini bildiradi. Qiymat qancha katta bo'lsa, o'simlik holati shuncha yaxshi.</p></div>
+                <div><strong>NIR</strong><p>Yaqin infraqizil spektr. Sog'lom barglar bu nurni kuchli qaytaradi.</p></div>
+                <div><strong>Red</strong><p>Qizil spektr. Xlorofill bu nurni ko'proq yutadi.</p></div>
+                <div><strong>NIR - Red</strong><p>Sog'lom o'simlik va stressdagi o'simlik orasidagi farqni ajratadi.</p></div>
+                <div><strong>NIR + Red</strong><p>Natijani normallashtiradi, ya'ni turli yorug'lik sharoitida indeks barqarorroq bo'ladi.</p></div>
+            </div>
+        </article>
+
+        <article class="formula-card">
+            <span>2-formula</span>
+            <h2>Tuproqdagi mavjud azotni baholash</h2>
+            <div class="formula-box">
+                N_s = k_ndvi * NDVI + N_base
+            </div>
+            <div class="symbol-grid">
+                <div><strong>N_s</strong><p>Tuproqda ekin o'zlashtirishi mumkin bo'lgan taxminiy azot miqdori, kg/ga.</p></div>
+                <div><strong>k_ndvi</strong><p>NDVI o'zgarishi azot bahosiga qanchalik ta'sir qilishini bildiruvchi kalibrlash koeffitsiyenti.</p></div>
+                <div><strong>N_base</strong><p>NDVI juda past bo'lsa ham tuproqda qoladigan minimal azot zaxirasi.</p></div>
+                <div><strong>NDVI</strong><p>1-formuladan kelgan ekin holati indeksi. Shu qiymat azot bahosiga kiradi.</p></div>
+            </div>
+        </article>
+
+        <article class="formula-card">
+            <span>3-formula</span>
+            <h2>Mitscherlich-Baule hosildorlik modeli</h2>
+            <div class="formula-box">
+                Y(N_f) = Y_max * (1 - e^(-b_n * (N_s + N_f)))
+            </div>
+            <div class="symbol-grid">
+                <div><strong>Y(N_f)</strong><p>Berilgan o'g'it miqdorida kutiladigan hosil, ts/ga.</p></div>
+                <div><strong>N_f</strong><p>Fermer sepishi kerak bo'lgan yangi azotli o'g'it miqdori, kg/ga.</p></div>
+                <div><strong>Y_max</strong><p>Shu ekin va sharoit uchun maksimal nazariy hosildorlik chegarasi.</p></div>
+                <div><strong>b_n</strong><p>Azot o'g'itining ekin tomonidan o'zlashtirilish samaradorligi.</p></div>
+                <div><strong>N_s + N_f</strong><p>Tuproqdagi mavjud azot va yangi beriladigan o'g'it yig'indisi.</p></div>
+                <div><strong>e</strong><p>Eksponenta. Kamayib boruvchi samaradorlikni matematik ifodalaydi: o'g'it ko'paygan sari qo'shimcha hosil sekinlashadi.</p></div>
+            </div>
+        </article>
+
+        <article class="formula-card">
+            <span>4-formula</span>
+            <h2>Iqtisodiy optimallashtirish</h2>
+            <div class="formula-box">
+                Profit = P_crop * Y(N_f) - C_n * N_f - C_fixed
+            </div>
+            <div class="symbol-grid">
+                <div><strong>Profit</strong><p>Fermerga qoladigan sof foyda.</p></div>
+                <div><strong>P_crop</strong><p>1 ts hosilning sotilish narxi.</p></div>
+                <div><strong>Y(N_f)</strong><p>3-formuladan kelgan kutilayotgan hosil.</p></div>
+                <div><strong>C_n</strong><p>1 kg azotli o'g'it narxi.</p></div>
+                <div><strong>C_fixed</strong><p>Doimiy xarajatlar: texnika, ishchi kuchi, yoqilg'i va boshqa mavsum xarajatlari.</p></div>
+            </div>
+        </article>
+
+        <article class="formula-card">
+            <span>Optimal shart</span>
+            <h2>Nima uchun aynan shu o'g'it miqdori tanlanadi?</h2>
+            <div class="formula-box">
+                dProfit / dN_f = 0
+            </div>
+            <p>
+                Bu shart shuni bildiradi: o'g'itni yana 1 kg oshirishdan keladigan qo'shimcha daromad
+                o'sha 1 kg o'g'it xarajatiga teng bo'lgan nuqta optimal hisoblanadi.
+                Shu nuqtadan keyin ko'proq sepish foydani oshirmaydi, aksincha kamaytirishi mumkin.
+            </p>
+        </article>
+
+        <button class="print-button" onclick="window.print()">Bosmaga chiqarish</button>
+    </section>
+</main>
+{% endblock %}

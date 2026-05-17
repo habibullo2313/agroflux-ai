@@ -1,0 +1,40 @@
+{% load static %}
+<!doctype html>
+<html lang="uz">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}AgroFlux AI{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="{% url 'dashboard' %}">AgroFlux AI</a>
+        <nav>
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+            <a href="{% url 'map' %}">GPS xarita</a>
+            <a href="{% url 'ndvi_upload_create' %}">NDVI yuklash</a>
+            <a href="{% url 'spatial_optimizer' %}">Spatial AI</a>
+            <a href="{% url 'science' %}">Ilmiy asos</a>
+            {% if request.user.is_staff %}
+                <a href="{% url 'farmer_create' %}">Fermer qo'shish</a>
+                <a href="{% url 'registry_import' %}">Reestr import</a>
+            {% endif %}
+            <a href="{% url 'registry_list' %}">Reestr</a>
+            <a href="{% url 'field_create' %}">Dala qo'shish</a>
+            <a href="{% url 'soil_test_create' %}">Tuproq</a>
+            <a href="{% url 'task_create' %}">Kalendar</a>
+            {% if request.user.is_staff %}
+                <a href="/admin/">Admin</a>
+            {% endif %}
+            {% if request.user.is_authenticated %}
+                <form class="logout-form" method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit">Chiqish</button>
+                </form>
+            {% endif %}
+        </nav>
+    </header>
+    {% block content %}{% endblock %}
+</body>
+</html>

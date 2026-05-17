@@ -1,0 +1,59 @@
+{% extends "core/base.html" %}
+
+{% block title %}Reestr import - AgroFlux AI{% endblock %}
+
+{% block content %}
+<main class="page narrow-page">
+    <section class="form-shell">
+        <form method="post" enctype="multipart/form-data" class="panel">
+            {% csrf_token %}
+            <p class="eyebrow dark">Fermer xo'jaliklari reestri</p>
+            <h1>CSV bazani import qilish</h1>
+            <p class="muted">
+                Admin viloyat, tuman, MFY, fermer xo'jaligi, dala nomi, maydon va GPS ma'lumotlarini CSV orqali yuklaydi.
+                Keyin xarita qidiruvi shu real bazadan izlaydi.
+            </p>
+
+            <label class="field">
+                <span>CSV fayl</span>
+                <input type="file" name="registry_file" accept=".csv" required>
+            </label>
+
+            <button type="submit">Bazaga import qilish</button>
+        </form>
+
+        <section class="panel import-help">
+            <h2>CSV ustunlari</h2>
+            <code>region,district,mahalla_mfy,farm_name,full_name,phone,field_name,contour_number,address_label,area_hectare,crop_type,planted_crop,planted_date,planned_harvest_date,last_agro_action,last_action_date,season_status,soil_type,irrigation_type,latitude,longitude,boundary_geojson</code>
+            <p class="muted">
+                `crop_type`: cotton, wheat, corn, vegetable. `soil_type`: loam, clay, sandy, silt.
+                `irrigation_type`: drip, furrow, sprinkler, none.
+            </p>
+        </section>
+
+        {% if result %}
+            <section class="panel">
+                <h2>Import natijasi</h2>
+                <dl>
+                    <div>
+                        <dt>Yangi dalalar</dt>
+                        <dd>{{ result.created_fields }}</dd>
+                    </div>
+                    <div>
+                        <dt>Yangilangan dalalar</dt>
+                        <dd>{{ result.updated_fields }}</dd>
+                    </div>
+                </dl>
+
+                {% if result.errors %}
+                    <h2>Xatolar</h2>
+                    {% for error in result.errors %}
+                        <p class="error">{{ error }}</p>
+                    {% endfor %}
+                {% endif %}
+                <a class="button-link" href="{% url 'registry_list' %}">Import qilingan bazani ko'rish</a>
+            </section>
+        {% endif %}
+    </section>
+</main>
+{% endblock %}

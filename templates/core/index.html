@@ -1,0 +1,128 @@
+{% load static %}
+<!doctype html>
+<html lang="uz">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AgroFlux AI - O'g'it optimallashtirish</title>
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}">
+</head>
+<body>
+    <main class="page">
+        <section class="hero">
+            <div>
+                <p class="eyebrow">NDVI + biologik model + iqtisodiy optimallashtirish</p>
+                <h1>AgroFlux AI</h1>
+                <p class="lead">
+                    Dala spektr qiymatlari, hosil narxi va azotli o'g'it tannarxi asosida
+                    gektariga eng foydali sepish miqdorini hisoblaydigan Django loyiha.
+                </p>
+            </div>
+        </section>
+
+        <section class="workspace">
+            <form method="post" class="panel">
+                {% csrf_token %}
+                <h2>Hisoblash ma'lumotlari</h2>
+                <p class="muted">Test uchun standart qiymatlar kiritilgan. Xohlasangiz o'zgartirib hisoblang.</p>
+                {{ form.non_field_errors }}
+
+                {% for field in form %}
+                    <label class="field">
+                        <span>{{ field.label }}</span>
+                        {{ field }}
+                        {% if field.errors %}
+                            <small>{{ field.errors|striptags }}</small>
+                        {% endif %}
+                    </label>
+                {% endfor %}
+
+                <button type="submit">Optimal miqdorni hisoblash</button>
+            </form>
+
+            <aside class="panel result">
+                <h2>Natija</h2>
+                {% if result %}
+                    {% if result.status == "Muvaffaqiyatli" %}
+                        <dl>
+                            <div>
+                                <dt>NDVI indeksi</dt>
+                                <dd>{{ result.ndvi }}</dd>
+                            </div>
+                            <div>
+                                <dt>Tuproqdagi mavjud azot</dt>
+                                <dd>{{ result.tuproqdagi_azot_kg_ga }} kg/ga</dd>
+                            </div>
+                            <div>
+                                <dt>Optimal sepish miqdori</dt>
+                                <dd>{{ result.optimal_sepish_miqdori_kg_ga }} kg/ga</dd>
+                            </div>
+                            <div>
+                                <dt>Kutilayotgan hosil</dt>
+                                <dd>{{ result.kutilayotgan_hosil_ts_ga }} ts/ga</dd>
+                            </div>
+                            <div>
+                                <dt>Sof foyda</dt>
+                                <dd>{{ result.sof_foyda_som_ga }} so'm/ga</dd>
+                            </div>
+                        </dl>
+                    {% else %}
+                        <p class="error">{{ result.message }}</p>
+                    {% endif %}
+                {% else %}
+                    <p class="muted">Qiymatlarni kiriting va hisoblash tugmasini bosing.</p>
+                {% endif %}
+            </aside>
+        </section>
+
+        <section class="details">
+            <div class="section-title">
+                <p class="eyebrow dark">Matematik yadro</p>
+                <h2>AgroFlux AI uch bosqichda ishlaydi</h2>
+            </div>
+
+            <div class="steps">
+                <article class="card">
+                    <span>1-bosqich</span>
+                    <h3>Kosmik monitoring</h3>
+                    <p>Sun'iy yo'ldosh NIR va Red spektrlaridan NDVI hisoblanadi.</p>
+                    <code>NDVI = (NIR - Red) / (NIR + Red)</code>
+                    <code>N_s = k_ndvi * NDVI + N_base</code>
+                </article>
+
+                <article class="card">
+                    <span>2-bosqich</span>
+                    <h3>Hosildorlik modeli</h3>
+                    <p>Mitscherlich-Baule funksiyasi azot ortishi bilan hosil qanday o'sishini ifodalaydi.</p>
+                    <code>Y = Y_max * (1 - exp(-b_n * (N_s + N_f)))</code>
+                </article>
+
+                <article class="card">
+                    <span>3-bosqich</span>
+                    <h3>Iqtisodiy optimallashtirish</h3>
+                    <p>Solver sof foydani maksimal qiladigan N_f qiymatini topadi.</p>
+                    <code>Profit = P_crop * Y - C_n * N_f</code>
+                    <code>0 <= N_f <= 300 kg/ga</code>
+                </article>
+            </div>
+        </section>
+
+        <section class="details compact">
+            <div class="section-title">
+                <p class="eyebrow dark">Namuna ssenariylar</p>
+                <h2>Qizil va yashil zonani solishtirish</h2>
+            </div>
+            <div class="examples">
+                <div>
+                    <strong>Qizil zona</strong>
+                    <p>NIR = 0.4, Red = 0.2. NDVI pastroq, tuproqda azot kamroq, shuning uchun tavsiya miqdori ko'proq chiqadi.</p>
+                </div>
+                <div>
+                    <strong>Yashil zona</strong>
+                    <p>NIR = 0.7, Red = 0.1. NDVI yuqoriroq, tuproq unumdor, shuning uchun ortiqcha o'g'it kamaytiriladi.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

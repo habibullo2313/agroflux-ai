@@ -1,0 +1,196 @@
+{% extends "core/base.html" %}
+
+{% block title %}GPS xarita - AgroFlux AI{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css">
+
+<main class="taxi-map-page">
+    <div id="realMap" class="taxi-map"></div>
+
+    <section class="taxi-search-panel">
+        <form method="get" class="taxi-search-box">
+            <input
+                type="search"
+                name="q"
+                value="{{ search_text }}"
+                placeholder="Manzil, MFY yoki fermer xo'jaligini qidiring"
+                autofocus
+            >
+            <button type="submit">Topish</button>
+        </form>
+        <p>
+            {% if search_text %}
+                {{ result_count }} ta dala topildi. Topilmasa, xarita OpenStreetMap orqali manzilni qidiradi.
+            {% else %}
+                Xarita bo'ylab suring yoki qidiruvga manzil yozing.
+            {% endif %}
+        </p>
+    </section>
+
+    <section class="taxi-tools-panel">
+        <label>
+            <span>Polygon saqlanadigan dala</span>
+            <select id="fieldSelect">
+                {% for field in fields %}
+                    <option value="{{ field.id }}">{{ field.farmer.region }}, {{ field.farmer.district }} - {{ field.farmer.farm_name }} / {{ field.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <small>Polygon chizish tugmasi xaritaning chap tomonida. Chizilgan joy tanlangan dalaga saqlanadi.</small>
+    </section>
+
+    <section class="taxi-result-panel">
+        <div class="taxi-legend">
+            <span><i class="red"></i> O'g'it/suv kerak</span>
+            <span><i class="yellow"></i> Kuzatish</span>
+            <span><i class="green"></i> Yaxshi</span>
+        </div>
+
+        <div class="taxi-cards">
+            {% for item in map_fields %}
+                <article class="taxi-card" data-lat="{{ item.lat|default:'' }}" data-lng="{{ item.lng|default:'' }}">
+                    <strong>{{ item.name }}</strong>
+                    <span>{{ item.location }}</span>
+                    <span>{{ item.planted_crop|default:item.crop }} | {{ item.area }} ga</span>
+                    <span>Oxirgi ish: {{ item.last_action|default:"-" }}</span>
+                    <span>NDVI: {{ item.latest_ndvi|default:"-" }}</span>
+                </article>
+            {% empty %}
+                <article class="taxi-card">
+                    <strong>AgroFlux bazasida topilmadi</strong>
+                    <span>Xarita manzilni OpenStreetMap orqali qidiradi. Reestr import qilsangiz, dala kartasi shu yerda chiqadi.</span>
+                </article>
+            {% endfor %}
+        </div>
+    </section>
+</main>
+
+{{ map_fields|json_script:"fields-data" }}
+{{ zones|json_script:"zones-data" }}
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
+<script>
+    const fields = JSON.parse(document.getElementById("fields-data").textContent);
+    const zones = JSON.parse(document.getElementById("zones-data").textContent);
+    const searchText = "{{ search_text|escapejs }}";
+    const map = L.map("realMap", { zoomControl: false }).setView([41.311081, 69.240562], 6);
+    L.control.zoom({ position: "bottomright" }).addTo(map);
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap"
+    }).addTo(map);
+
+    const drawnItems = new L.FeatureGroup();
+    map.addLayer(drawnItems);
+
+    map.addControl(new L.Control.Draw({
+        position: "topleft",
+        draw: {
+            polygon: true,
+            rectangle: true,
+            marker: false,
+            circle: false,
+            circlemarker: false,
+            polyline: false
+        },
+        edit: { featureGroup: drawnItems }
+    }));
+
+    const bounds = [];
+
+    fields.forEach((field) => {
+        if (field.lat && field.lng) {
+            const marker = L.marker([field.lat, field.lng]).addTo(map).bindPopup(
+                `<strong>${field.name}</strong><br>${field.location || ""}<br>${field.planted_crop || field.crop}<br>${field.area} ga<br>${field.last_action || ""}`
+            );
+            bounds.push([field.lat, field.lng]);
+        }
+        if (field.boundary) {
+            L.geoJSON(field.boundary, {
+                style: { color: "#1a73e8", weight: 3, fillOpacity: 0.08 }
+            }).addTo(map);
+        }
+    });
+
+    zones.forEach((zone) => {
+        L.geoJSON(zone.geojson, {
+            style: {
+                color: colorForRisk(zone.risk),
+                fillColor: colorForRisk(zone.risk),
+                weight: 2,
+                fillOpacity: 0.38
+            }
+        }).addTo(map).bindPopup(
+            `<strong>${zone.field_name}: ${zone.name}</strong><br>` +
+            `Ekin: ${zone.crop}<br>NDVI: ${zone.ndvi}<br>` +
+            `Tavsiya: ${zone.action}<br>${zone.text}`
+        );
+    });
+
+    if (bounds.length > 0) {
+        map.fitBounds(bounds, { padding: [80, 80], maxZoom: 15 });
+    } else if (searchText) {
+        geocodeSearch(searchText);
+    }
+
+    document.querySelectorAll(".taxi-card[data-lat]").forEach((card) => {
+        card.addEventListener("click", () => {
+            const lat = Number(card.dataset.lat);
+            const lng = Number(card.dataset.lng);
+            if (!lat || !lng) return;
+            map.setView([lat, lng], 16);
+        });
+    });
+
+    map.on(L.Draw.Event.CREATED, async function (event) {
+        const layer = event.layer;
+        drawnItems.addLayer(layer);
+        const fieldId = document.getElementById("fieldSelect").value;
+        const response = await fetch(`/fields/${fieldId}/boundary/`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": getCookie("csrftoken")
+            },
+            body: JSON.stringify(layer.toGeoJSON())
+        });
+        if (!response.ok) {
+            alert("Polygon saqlanmadi. GeoJSON yoki ruxsatni tekshiring.");
+            return;
+        }
+        layer.bindPopup("Dala polygon saqlandi").openPopup();
+    });
+
+    function colorForRisk(risk) {
+        if (risk === "red") return "#d93025";
+        if (risk === "yellow") return "#f9ab00";
+        return "#188038";
+    }
+
+    function getCookie(name) {
+        const value = `; ${document.cookie}`;
+        const parts = value.split(`; ${name}=`);
+        if (parts.length === 2) return parts.pop().split(";").shift();
+        return "";
+    }
+
+    async function geocodeSearch(query) {
+        try {
+            const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=uz&q=${encodeURIComponent(query)}`;
+            const response = await fetch(url, { headers: { "Accept": "application/json" } });
+            const data = await response.json();
+            if (!data.length) return;
+            const lat = Number(data[0].lat);
+            const lon = Number(data[0].lon);
+            map.setView([lat, lon], 15);
+            L.marker([lat, lon]).addTo(map).bindPopup(`<strong>${query}</strong><br>Topilgan manzil`).openPopup();
+        } catch (error) {
+            console.warn("Geocoding ishlamadi", error);
+        }
+    }
+</script>
+{% endblock %}

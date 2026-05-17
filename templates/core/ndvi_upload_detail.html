@@ -1,0 +1,85 @@
+{% extends "core/base.html" %}
+
+{% block title %}NDVI natija - AgroFlux AI{% endblock %}
+
+{% block content %}
+<main class="page">
+    <section class="record-hero">
+        <div>
+            <p class="eyebrow dark">{{ upload.get_source_display }}</p>
+            <h1>{{ upload.title }}</h1>
+            <p class="lead dark-text">
+                {{ upload.summary.matched_samples }} ta nuqta dala polygonlari bilan mos tushdi.
+                Xarita sahifasida yangi NDVI zonalari ko'rinadi.
+            </p>
+            <div class="action-grid compact-actions">
+                <a href="{% url 'map' %}">Xaritada ko'rish</a>
+                <a href="{% url 'ndvi_upload_create' %}">Yangi NDVI yuklash</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="details">
+        <div class="section-title">
+            <p class="eyebrow dark">Qayta ishlash xulosasi</p>
+            <h2>Polygon ichidagi NDVI natijalari</h2>
+        </div>
+        <div class="steps">
+            <article class="card">
+                <span>CSV qatorlari</span>
+                <h3>{{ upload.summary.total_rows }}</h3>
+                <p>Fayldan o'qilgan umumiy qatorlar.</p>
+            </article>
+            <article class="card">
+                <span>Mos tushgan sample</span>
+                <h3>{{ upload.summary.matched_samples }}</h3>
+                <p>Dala polygonlari ichiga tushgan nuqtalar.</p>
+            </article>
+            <article class="card">
+                <span>Holat</span>
+                <h3>{% if upload.processed %}Tayyor{% else %}Jarayonda{% endif %}</h3>
+                <p>NDVI zonalari va solver tavsiyalari yaratildi.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="details compact">
+        <div class="section-title">
+            <p class="eyebrow dark">Samplelar</p>
+            <h2>NDVI nuqtalari va tavsiyalar</h2>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Dala</th>
+                        <th>GPS</th>
+                        <th>NDVI</th>
+                        <th>Zona</th>
+                        <th>Tavsiya</th>
+                        <th>O'g'it</th>
+                        <th>Foyda</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sample in samples %}
+                        <tr>
+                            <td>{{ sample.field.name }}</td>
+                            <td>{{ sample.latitude }}, {{ sample.longitude }}</td>
+                            <td>{{ sample.ndvi }}</td>
+                            <td>{{ sample.get_risk_level_display }}</td>
+                            <td>{{ sample.get_recommended_action_display }}</td>
+                            <td>{{ sample.optimal_fertilizer }} kg/ga</td>
+                            <td>{{ sample.net_profit|floatformat:0 }} so'm</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7">Polygon ichiga tushgan NDVI nuqta topilmadi.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+{% endblock %}

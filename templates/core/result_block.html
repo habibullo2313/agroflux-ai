@@ -1,0 +1,35 @@
+{% if result.status == "Muvaffaqiyatli" %}
+    <dl>
+        <div>
+            <dt>Ekin turi</dt>
+            <dd>{{ result.ekin_turi }}</dd>
+        </div>
+        <div>
+            <dt>NDVI indeksi</dt>
+            <dd>{{ result.ndvi }}</dd>
+        </div>
+        <div>
+            <dt>Tuproqdagi azot</dt>
+            <dd>{{ result.tuproqdagi_azot_kg_ga }} kg/ga</dd>
+        </div>
+        <div>
+            <dt>Optimal sepish miqdori</dt>
+            <dd>{{ result.optimal_sepish_miqdori_kg_ga }} kg/ga</dd>
+        </div>
+        <div>
+            <dt>Kutilayotgan hosil</dt>
+            <dd>{{ result.kutilayotgan_hosil_ts_ga }} ts/ga</dd>
+        </div>
+        <div>
+            <dt>Sof foyda</dt>
+            <dd>{{ result.sof_foyda_som_ga }} so'm/ga</dd>
+        </div>
+        <div>
+            <dt>ROI</dt>
+            <dd>{{ result.roi_foiz }}%</dd>
+        </div>
+    </dl>
+    <p class="recommendation">{{ result.ai_tavsiya }}</p>
+{% else %}
+    <p class="error">{{ result.message }}</p>
+{% endif %}

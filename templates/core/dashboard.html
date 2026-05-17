@@ -1,0 +1,284 @@
+{% extends "core/base.html" %}
+
+{% block title %}AgroFlux AI - Dashboard{% endblock %}
+
+{% block content %}
+<main class="page">
+    <section class="hero">
+        <div>
+            <p class="eyebrow">AgroTech startup MVP</p>
+            <h1>AgroFlux AI</h1>
+            <p class="lead">
+                Fermer dalalari, NDVI monitoring, ekin turi bo'yicha hosildorlik modeli,
+                iqtisodiy optimallashtirish va tavsiya hisobotlari bitta tizimda.
+            </p>
+        </div>
+    </section>
+
+    <section class="stats">
+        <div>
+            <span>Fermerlar</span>
+            <strong>{{ stats.farmers }}</strong>
+        </div>
+        <div>
+            <span>Dalalar</span>
+            <strong>{{ stats.fields }}</strong>
+        </div>
+        <div>
+            <span>Umumiy maydon</span>
+            <strong>{{ stats.area|floatformat:2 }} ga</strong>
+        </div>
+        <div>
+            <span>Jami tavsiya o'g'it</span>
+            <strong>{{ stats.fertilizer|floatformat:2 }} kg/ga</strong>
+        </div>
+        <div>
+            <span>Kutilayotgan foyda</span>
+            <strong>{{ stats.profit|floatformat:0 }} so'm</strong>
+        </div>
+        <div>
+            <span>Qo'shimcha foyda</span>
+            <strong>{{ stats.extra_profit|floatformat:0 }} so'm</strong>
+        </div>
+        <div>
+            <span>Resurs xarajatlari</span>
+            <strong>{{ stats.expense|floatformat:0 }} so'm</strong>
+        </div>
+    </section>
+
+    <section class="workspace">
+        <form method="post" class="panel">
+            {% csrf_token %}
+            <h2>AgroFlux Solver</h2>
+            <p class="muted">Dala tanlansa, natija bazaga saqlanadi. Dala tanlanmasa, faqat tezkor hisob-kitob qilinadi.</p>
+            {{ form.non_field_errors }}
+
+            {% for field in form %}
+                <label class="field">
+                    <span>{{ field.label }}</span>
+                    {{ field }}
+                    {% if field.errors %}
+                        <small>{{ field.errors|striptags }}</small>
+                    {% endif %}
+                </label>
+            {% endfor %}
+
+            <button type="submit">Hisoblash va tavsiya olish</button>
+        </form>
+
+        <aside class="panel result">
+            <h2>Oxirgi tezkor natija</h2>
+            {% if result %}
+                {% include "core/result_block.html" with result=result %}
+            {% else %}
+                <p class="muted">Qiymatlarni kiriting va AgroFlux Solver’ni ishga tushiring.</p>
+            {% endif %}
+        </aside>
+    </section>
+
+    <section class="details">
+        <div class="action-grid">
+            <a href="{% url 'map' %}">GPS xaritani ochish</a>
+            <a href="{% url 'soil_test_create' %}">Tuproq tahlili kiritish</a>
+            <a href="{% url 'irrigation_create' %}">Sug'orish yozuvi kiritish</a>
+            <a href="{% url 'expense_create' %}">Xarajat qo'shish</a>
+            <a href="{% url 'task_create' %}">Agrotexnik vazifa qo'shish</a>
+            <a href="{% url 'ndvi_upload_create' %}">NDVI fayl yuklash</a>
+        </div>
+    </section>
+
+    <section class="details compact">
+        <div class="section-title">
+            <p class="eyebrow dark">Dalalar</p>
+            <h2>Monitoring ro'yxati</h2>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Dala</th>
+                        <th>Fermer</th>
+                        <th>Ekin</th>
+                        <th>Maydon</th>
+                        <th>Holat</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for field in fields %}
+                        <tr>
+                            <td><a href="{% url 'field_detail' field.id %}">{{ field.name }}</a></td>
+                            <td>{{ field.farmer.farm_name }}</td>
+                            <td>{{ field.get_crop_type_display }}</td>
+                            <td>{{ field.area_hectare }} ga</td>
+                            <td>Faol monitoring</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5">Hali dala qo'shilmagan.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="details compact">
+        <div class="section-title">
+            <p class="eyebrow dark">Operatsion monitoring</p>
+            <h2>Dala holatini aniqroq qiladigan modullar</h2>
+        </div>
+        <div class="steps">
+            <article class="card">
+                <span>Laboratoriya</span>
+                <h3>Tuproq tahlili</h3>
+                <p>NPK, pH, sho'rlanish va gumus daladagi real cheklovlarni ko'rsatadi. Bu NDVI orqali chiqqan azot bahosini tekshirish va kalibrlash uchun kerak.</p>
+            </article>
+            <article class="card">
+                <span>Sug'orish</span>
+                <h3>Suv va namlik</h3>
+                <p>Azot samaradorligi namlikka bog'liq. Sug'orish tarixi o'g'it sepishdan oldin dala sharoiti yetarlimi yoki yo'qligini ko'rsatadi.</p>
+            </article>
+            <article class="card">
+                <span>Moliya</span>
+                <h3>Resurs va xarajat</h3>
+                <p>Solver sof foydani hisoblaydi. Xarajat moduli mavsum yakunida haqiqiy ROI va foydani kuzatish uchun kerak.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="details compact">
+        <div class="section-title">
+            <p class="eyebrow dark">Agrotexnik kalendar</p>
+            <h2>Yaqin vazifalar</h2>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Dala</th>
+                        <th>Vazifa</th>
+                        <th>Muddat</th>
+                        <th>Holat</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for task in tasks %}
+                        <tr>
+                            <td>{{ task.field.name }}</td>
+                            <td>{{ task.title }}</td>
+                            <td>{{ task.due_date }}</td>
+                            <td>{{ task.get_status_display }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4">Hali vazifa qo'shilmagan.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="details compact">
+        <div class="section-title">
+            <p class="eyebrow dark">Sentinel-2 va dron</p>
+            <h2>Oxirgi NDVI yuklamalar</h2>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nomi</th>
+                        <th>Manba</th>
+                        <th>Holat</th>
+                        <th>Mos sample</th>
+                        <th>Natija</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for upload in ndvi_uploads %}
+                        <tr>
+                            <td>{{ upload.title }}</td>
+                            <td>{{ upload.get_source_display }}</td>
+                            <td>{% if upload.processed %}Tayyor{% else %}Jarayonda{% endif %}</td>
+                            <td>{{ upload.summary.matched_samples|default:"0" }}</td>
+                            <td><a href="{% url 'ndvi_upload_detail' upload.id %}">Ochish</a></td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5">Hali NDVI fayl yuklanmagan.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="details compact">
+        <div class="section-title">
+            <p class="eyebrow dark">Hisob-kitob tarixi</p>
+            <h2>Oxirgi tavsiyalar</h2>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Dala</th>
+                        <th>NDVI</th>
+                        <th>O'g'it</th>
+                        <th>Hosil</th>
+                        <th>Foyda</th>
+                        <th>Hisobot</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in calculations %}
+                        <tr>
+                            <td>{{ item.field.name }}</td>
+                            <td>{{ item.ndvi }}</td>
+                            <td>{{ item.optimal_fertilizer }} kg/ga</td>
+                            <td>{{ item.expected_yield }} ts/ga</td>
+                            <td>{{ item.net_profit|floatformat:0 }} so'm</td>
+                            <td><a href="{% url 'report' item.id %}">Ochish</a></td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6">Hali hisob-kitob yo'q.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="details compact">
+        <div class="section-title">
+            <p class="eyebrow dark">Matematik yadro</p>
+            <h2>Startup qiymatini beradigan 3 bosqich</h2>
+        </div>
+
+        <div class="steps">
+            <article class="card">
+                <span>1-bosqich</span>
+                <h3>NDVI monitoring</h3>
+                <p>NIR va Red spektrlaridan dala salomatligi baholanadi. GPS xarita shu qiymatni dalaning aniq joyiga bog'laydi.</p>
+                <code>NDVI = (NIR - Red) / (NIR + Red)</code>
+                <code>N_s = k_ndvi * NDVI + N_base</code>
+            </article>
+            <article class="card">
+                <span>2-bosqich</span>
+                <h3>Hosildorlik modeli</h3>
+                <p>Ekin turi, tuproq va suv holati bo'yicha Mitscherlich-Baule koeffitsiyentlari qaror qabul qilishda ishlatiladi.</p>
+                <code>Y = Y_max * (1 - exp(-b_n * (N_s + N_f)))</code>
+            </article>
+            <article class="card">
+                <span>3-bosqich</span>
+                <h3>Foyda optimallashtirish</h3>
+                <p>SciPy solver o'g'it xarajati, hosil narxi va dala tarixiga tayangan holda sof foydani maksimal qiladi.</p>
+                <code>Profit = P_crop * Y - C_n * N_f</code>
+                <code>0 <= N_f <= 300 kg/ga</code>
+            </article>
+        </div>
+    </section>
+</main>
+{% endblock %}

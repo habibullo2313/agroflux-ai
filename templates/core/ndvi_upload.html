@@ -1,0 +1,31 @@
+{% extends "core/base.html" %}
+
+{% block title %}NDVI yuklash - AgroFlux AI{% endblock %}
+
+{% block content %}
+<main class="page narrow-page">
+    <section class="form-shell">
+        <form method="post" enctype="multipart/form-data" class="panel">
+            {% csrf_token %}
+            <p class="eyebrow dark">Sentinel-2 / dron integratsiyasi</p>
+            <h1>NDVI CSV yuklash</h1>
+            <p class="muted">
+                CSV ustunlari: <strong>latitude, longitude, ndvi</strong> yoki
+                <strong>latitude, longitude, nir, red</strong>. Tizim nuqtalarni dala polygonlari bilan kesib,
+                qizil/sariq/yashil zonalarni yaratadi.
+            </p>
+            {{ form.non_field_errors }}
+            {% for field in form %}
+                <label class="field">
+                    <span>{{ field.label }}</span>
+                    {{ field }}
+                    {% if field.errors %}
+                        <small>{{ field.errors|striptags }}</small>
+                    {% endif %}
+                </label>
+            {% endfor %}
+            <button type="submit">Yuklash va qayta ishlash</button>
+        </form>
+    </section>
+</main>
+{% endblock %}

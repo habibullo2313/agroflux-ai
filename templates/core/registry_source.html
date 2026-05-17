@@ -1,0 +1,80 @@
+{% extends "core/base.html" %}
+
+{% block title %}API ulash - AgroFlux AI{% endblock %}
+
+{% block content %}
+<main class="page narrow-page">
+    <section class="form-shell">
+        <form method="post" class="panel">
+            {% csrf_token %}
+            <p class="eyebrow dark">Rasmiy reestr ulanishi</p>
+            <h1>API kalit yoki ruxsatli URL ulash</h1>
+            <p class="muted">
+                Bu yerga faqat rasmiy berilgan API manzil va access token kiritiladi.
+                Tizim yopiq bazani buzmaydi; ruxsatli ma'lumotni import qiladi.
+            </p>
+
+            {% for field in form %}
+                <label class="field">
+                    <span>{{ field.label }}</span>
+                    {{ field }}
+                    {% if field.errors %}
+                        <small>{{ field.errors|striptags }}</small>
+                    {% endif %}
+                </label>
+            {% endfor %}
+
+            <button type="submit" name="import_now" value="1">Saqlash va import qilish</button>
+        </form>
+
+        {% if result %}
+            <section class="panel">
+                <h2>Import natijasi</h2>
+                <dl>
+                    <div>
+                        <dt>Yangi dalalar</dt>
+                        <dd>{{ result.created_fields }}</dd>
+                    </div>
+                    <div>
+                        <dt>Yangilangan dalalar</dt>
+                        <dd>{{ result.updated_fields }}</dd>
+                    </div>
+                </dl>
+                {% for error in result.errors %}
+                    <p class="error">{{ error }}</p>
+                {% endfor %}
+            </section>
+        {% endif %}
+
+        <section class="panel">
+            <h2>Ulangan manbalar</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nomi</th>
+                            <th>Format</th>
+                            <th>Holat</th>
+                            <th>Oxirgi import</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for source in sources %}
+                            <tr>
+                                <td>{{ source.name }}</td>
+                                <td>{{ source.get_data_format_display }}</td>
+                                <td>{{ source.last_status|default:"-" }}</td>
+                                <td>{{ source.last_imported_at|default:"-" }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="4">Hali manba ulanmagan.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </section>
+</main>
+{% endblock %}

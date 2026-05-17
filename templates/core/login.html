@@ -1,0 +1,45 @@
+{% load static %}
+<!doctype html>
+<html lang="uz">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kirish - AgroFlux AI</title>
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}">
+</head>
+<body>
+    <main class="login-page">
+        <section class="login-visual">
+            <p class="eyebrow">AgroTech boshqaruv platformasi</p>
+            <h1>AgroFlux AI</h1>
+            <p>
+                Admin barcha fermer xo'jaliklarini kuzatadi. Fermer esa faqat o'z dalalari,
+                hisob-kitoblari va tavsiyalarini ko'radi.
+            </p>
+        </section>
+
+        <section class="login-panel">
+            <form method="post" class="panel">
+                {% csrf_token %}
+                <h2>Tizimga kirish</h2>
+                {% if form.errors %}
+                    <p class="error">Login yoki parol noto'g'ri.</p>
+                {% endif %}
+                <label class="field">
+                    <span>Login</span>
+                    {{ form.username }}
+                </label>
+                <label class="field">
+                    <span>Parol</span>
+                    {{ form.password }}
+                </label>
+                <button type="submit">Kirish</button>
+                <p class="muted demo-note">
+                    Demo admin: <strong>admin</strong> / <strong>Admin12345!</strong><br>
+                    Demo fermer: <strong>fermer</strong> / <strong>Fermer12345!</strong>
+                </p>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

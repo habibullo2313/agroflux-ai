@@ -1,0 +1,66 @@
+{% extends "core/base.html" %}
+
+{% block title %}Reestr - AgroFlux AI{% endblock %}
+
+{% block content %}
+<main class="page">
+    <section class="record-hero">
+        <div>
+            <p class="eyebrow dark">Fermer xo'jaliklari bazasi</p>
+            <h1>Import qilingan reestr</h1>
+            <p class="lead dark-text">
+                Bu yerda CSV orqali yuklangan fermer xo'jaliklari, yer maydoni, ekin va oxirgi agrotexnik ishlar ko'rinadi.
+            </p>
+        </div>
+    </section>
+
+    <section class="details">
+        <form method="get" class="map-search-line registry-search">
+            <input type="search" name="q" value="{{ search_text }}" placeholder="Viloyat, tuman, MFY, fermer yoki ekin bo'yicha qidiring">
+            <button type="submit">Qidirish</button>
+            {% if search_text %}
+                <a class="button-link" href="{% url 'registry_list' %}">Tozalash</a>
+            {% endif %}
+        </form>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Viloyat</th>
+                        <th>Tuman</th>
+                        <th>MFY</th>
+                        <th>Fermer xo'jaligi</th>
+                        <th>Dala/kontur</th>
+                        <th>Maydon</th>
+                        <th>Ekilgan ekin</th>
+                        <th>Ekish sanasi</th>
+                        <th>Oxirgi ish</th>
+                        <th>GPS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for field in fields %}
+                        <tr>
+                            <td>{{ field.farmer.region }}</td>
+                            <td>{{ field.farmer.district }}</td>
+                            <td>{{ field.farmer.mahalla_mfy }}</td>
+                            <td>{{ field.farmer.farm_name }}</td>
+                            <td>{{ field.name }} / {{ field.contour_number|default:"-" }}</td>
+                            <td>{{ field.area_hectare }} ga</td>
+                            <td>{{ field.planted_crop|default:field.get_crop_type_display }}</td>
+                            <td>{{ field.planted_date|default:"-" }}</td>
+                            <td>{{ field.last_agro_action|default:"-" }}</td>
+                            <td>{{ field.latitude|default:"-" }}, {{ field.longitude|default:"-" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="10">Ma'lumot topilmadi.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+{% endblock %}

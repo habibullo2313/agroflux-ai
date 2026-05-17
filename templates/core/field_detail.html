@@ -1,0 +1,202 @@
+{% extends "core/base.html" %}
+
+{% block title %}{{ field.name }} - AgroFlux AI{% endblock %}
+
+{% block content %}
+<main class="page">
+    <section class="record-hero">
+        <div>
+            <p class="eyebrow dark">{{ field.farmer.farm_name }}</p>
+            <h1>{{ field.name }}</h1>
+            <p class="lead dark-text">
+                {{ field.get_crop_type_display }} | {{ field.area_hectare }} ga |
+                {{ field.get_soil_type_display }} | {{ field.get_irrigation_type_display }}
+            </p>
+            <div class="action-grid compact-actions">
+                <a href="{% url 'soil_test_create' %}">Tuproq tahlili</a>
+                <a href="{% url 'irrigation_create' %}">Sug'orish</a>
+                <a href="{% url 'expense_create' %}">Xarajat</a>
+                <a href="{% url 'task_create' %}">Vazifa</a>
+                <a href="{% url 'map' %}">Xaritada ko'rish</a>
+            </div>
+        </div>
+    </section>
+
+    {% if latest %}
+        <section class="workspace">
+            <article class="panel result">
+                <h2>Oxirgi AgroFlux tavsiyasi</h2>
+                <dl>
+                    <div>
+                        <dt>NDVI</dt>
+                        <dd>{{ latest.ndvi }}</dd>
+                    </div>
+                    <div>
+                        <dt>Optimal o'g'it</dt>
+                        <dd>{{ latest.optimal_fertilizer }} kg/ga</dd>
+                    </div>
+                    <div>
+                        <dt>Kutilayotgan hosil</dt>
+                        <dd>{{ latest.expected_yield }} ts/ga</dd>
+                    </div>
+                    <div>
+                        <dt>Sof foyda</dt>
+                        <dd>{{ latest.net_profit|floatformat:0 }} so'm/ga</dd>
+                    </div>
+                    <div>
+                        <dt>ROI</dt>
+                        <dd>{{ latest.roi_percent }}%</dd>
+                    </div>
+                </dl>
+            </article>
+            <article class="panel">
+                <h2>AI tavsiya</h2>
+                <p class="recommendation">{{ latest.ai_recommendation }}</p>
+                <a class="button-link" href="{% url 'report' latest.id %}">Hisobotni ochish</a>
+            </article>
+        </section>
+    {% endif %}
+
+    <section class="details">
+        <div class="section-title">
+            <p class="eyebrow dark">Dala monitoring kartasi</p>
+            <h2>GPS, tuproq, suv va moliya holati</h2>
+        </div>
+        <div class="steps">
+            <article class="card">
+                <span>GPS</span>
+                <h3>Joylashuv</h3>
+                <p>Kenglik: {{ field.latitude|default:"kiritilmagan" }}</p>
+                <p>Uzunlik: {{ field.longitude|default:"kiritilmagan" }}</p>
+                <p>GeoJSON chegara: {% if field.boundary_geojson %}kiritilgan{% else %}hali kiritilmagan{% endif %}</p>
+            </article>
+            <article class="card">
+                <span>Tuproq</span>
+                <h3>Oxirgi laboratoriya</h3>
+                {% if latest_soil %}
+                    <p>N: {{ latest_soil.nitrogen }} kg/ga, P: {{ latest_soil.phosphorus }} mg/kg, K: {{ latest_soil.potassium }} mg/kg</p>
+                    <p>pH: {{ latest_soil.ph }}, sho'rlanish: {{ latest_soil.salinity }} dS/m, gumus: {{ latest_soil.humus }}%</p>
+                {% else %}
+                    <p>Hali tuproq tahlili kiritilmagan.</p>
+                {% endif %}
+            </article>
+            <article class="card">
+                <span>Sug'orish</span>
+                <h3>Oxirgi suv yozuvi</h3>
+                {% if latest_irrigation %}
+                    <p>{{ latest_irrigation.date }} kuni {{ latest_irrigation.water_amount_m3 }} m3 suv berilgan.</p>
+                    <p>Namlik: {{ latest_irrigation.soil_moisture_before }}% -> {{ latest_irrigation.soil_moisture_after }}%</p>
+                {% else %}
+                    <p>Hali sug'orish yozuvi kiritilmagan.</p>
+                {% endif %}
+            </article>
+        </div>
+    </section>
+
+    <section class="details compact">
+        <div class="section-title">
+            <p class="eyebrow dark">Mavsum xarajatlari</p>
+            <h2>Resurslar va iqtisodiy kuzatuv</h2>
+            <p class="muted">Jami xarajat: {{ total_expense|floatformat:0 }} so'm</p>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Sana</th>
+                        <th>Kategoriya</th>
+                        <th>Nomi</th>
+                        <th>Miqdor</th>
+                        <th>Jami</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for expense in expenses %}
+                        <tr>
+                            <td>{{ expense.date }}</td>
+                            <td>{{ expense.get_category_display }}</td>
+                            <td>{{ expense.title }}</td>
+                            <td>{{ expense.quantity }} {{ expense.unit }}</td>
+                            <td>{{ expense.total_cost|floatformat:0 }} so'm</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5">Hali xarajat kiritilmagan.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="details compact">
+        <div class="section-title">
+            <p class="eyebrow dark">Agrotexnik kalendar</p>
+            <h2>Dala vazifalari</h2>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Muddat</th>
+                        <th>Tur</th>
+                        <th>Vazifa</th>
+                        <th>Holat</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for task in tasks %}
+                        <tr>
+                            <td>{{ task.due_date }}</td>
+                            <td>{{ task.get_task_type_display }}</td>
+                            <td>{{ task.title }}</td>
+                            <td>{{ task.get_status_display }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4">Hali vazifa kiritilmagan.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="details">
+        <div class="section-title">
+            <p class="eyebrow dark">Tarix</p>
+            <h2>Dala bo'yicha hisob-kitoblar</h2>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Sana</th>
+                        <th>NDVI</th>
+                        <th>Azot</th>
+                        <th>O'g'it</th>
+                        <th>Hosil</th>
+                        <th>Foyda</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in calculations %}
+                        <tr>
+                            <td>{{ item.created_at|date:"Y-m-d H:i" }}</td>
+                            <td>{{ item.ndvi }}</td>
+                            <td>{{ item.soil_nitrogen }} kg/ga</td>
+                            <td>{{ item.optimal_fertilizer }} kg/ga</td>
+                            <td>{{ item.expected_yield }} ts/ga</td>
+                            <td>{{ item.net_profit|floatformat:0 }} so'm</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6">Bu dala uchun hali hisob-kitob qilinmagan.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+{% endblock %}

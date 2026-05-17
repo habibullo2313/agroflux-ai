@@ -1,0 +1,1 @@
+AgroFlux AI demo registry. 650 synthetic farm-field records by region. Not official state data. Import CSV via /registry/import/. Columns include area, crop, planting dates, last agro action, GPS and GeoJSON polygon.
